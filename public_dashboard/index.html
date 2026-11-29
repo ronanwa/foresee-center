@@ -9,7 +9,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Foresee Center</title>
-  <link rel="icon" type="image/svg+xml" href="logo/favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="logo/dark/favicon.svg" />
 
   <!-- Fonts used on project-relay.org: Instrument Sans (body/headings),
        Public Sans (nav links). Both open-source, served by Google Fonts. -->
@@ -33,11 +33,46 @@
     crossorigin=""
   ></script>
 
+  <script>
+    // Dark is the default theme. Apply it (or a saved "light" choice) before
+    // first paint so the page doesn't flash.
+    let savedTheme = null;
+    try { savedTheme = localStorage.getItem("theme"); } catch (e) {}
+    if (savedTheme !== "light") document.documentElement.dataset.theme = "dark";
+  </script>
+
   <style>
     :root {
-      --banner-bg: #f5f5f5;   /* banner background */
-      --brand-red: #820000;   /* logo + accents */
-      --ink: #0d1b2a;         /* body text */
+      --banner-bg: #f5f5f5;
+      --brand-red: #820000;   /* accent: logo, links, hamburger */
+      --ink: #0d1b2a;
+      --page-bg: #f5f5f5;
+      --panel-bg: #fff;
+      --hover-bg: #f0f0f0;
+      --muted: #333;
+      --muted-2: #666;
+      --faint: #777;
+      --rule: #ddd;
+      --rule-soft: #eee;
+      --notice-bg: rgba(255, 255, 255, 0.95);
+      --meta: #4a4a4a;
+    }
+    /* Dark theme: black / white / amber, taken from the logo. */
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --banner-bg: #050505;
+      --brand-red: #ffb000;
+      --ink: #fff;
+      --page-bg: #000;
+      --panel-bg: #111;
+      --hover-bg: #222;
+      --muted: #d9d9d9;
+      --muted-2: #a6a6a6;
+      --faint: #999;
+      --rule: #333;
+      --rule-soft: #222;
+      --notice-bg: rgba(0, 0, 0, 0.85);
+      --meta: #b3b3b3;
     }
 
     html, body { height: 100%; margin: 0; }
@@ -46,7 +81,7 @@
       flex-direction: column;
       font-family: "Instrument Sans", Arial, Helvetica, sans-serif;
       color: var(--ink);
-      background: #f5f5f5;
+      background: var(--page-bg);
     }
 
     /* --- Banner ------------------------------------------------ */
@@ -96,7 +131,7 @@
       margin: 0;
       padding: 4px;
       list-style: none;
-      background: #fff;
+      background: var(--panel-bg);
       border-radius: 6px;
       box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
     }
@@ -110,7 +145,38 @@
       color: var(--ink);
       text-decoration: none;
     }
-    .menu-panel a:hover { background: #f0f0f0; }
+    .menu-panel a:hover { background: var(--hover-bg); }
+
+    /* --- Sun / moon theme toggle ------------------------------ */
+    .banner-actions {
+      display: flex;
+      align-items: center;
+      gap: clamp(0.5rem, 2vw, 1rem);
+    }
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      color: var(--brand-red);
+      cursor: pointer;
+    }
+    .theme-toggle:hover { background: var(--hover-bg); }
+    .theme-toggle svg { width: 20px; height: 20px; }
+    /* Shows the current theme only: a sun in light mode, a moon in dark mode. */
+    .theme-toggle .icon-moon { display: none; }
+    :root[data-theme="dark"] .theme-toggle .icon-sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .icon-moon { display: block; }
+
+    /* --- Light / dark logo ------------------------------------ */
+    .banner .logo-dark { display: none; }
+    :root[data-theme="dark"] .banner .logo-light { display: none; }
+    :root[data-theme="dark"] .banner .logo-dark { display: block; }
 
     /* --- Map -------------------------------------------------- */
     #map {
@@ -135,7 +201,7 @@
 
     .notice {
       padding: 6px 10px;
-      background: rgba(255, 255, 255, 0.95);
+      background: var(--notice-bg);
       border-radius: 5px;
       box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
       text-align: left;
@@ -144,6 +210,41 @@
     }
     .notice .notice-title { font-weight: 700; }
     .notice .notice-sub { font-size: 0.9em; opacity: 0.8; }
+
+    /* --- Map style switch (standard map / elevation), bottom-left ---- */
+    .map-style {
+      position: absolute;
+      left: 0.75rem;
+      bottom: 0.75rem;
+      z-index: 1000;
+      display: flex;
+      padding: 3px;
+      gap: 2px;
+      background: var(--panel-bg);
+      border-radius: 999px;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+    }
+    .map-style button {
+      padding: 6px 14px;
+      border: 0;
+      border-radius: 999px;
+      background: none;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted-2);
+      cursor: pointer;
+    }
+    .map-style button[aria-pressed="true"] {
+      background: var(--brand-red);
+      color: var(--banner-bg);
+    }
+    /* Dark "standard map": invert the light OSM tiles. Inverting turns the beige
+       land a warm yellow-brown, so saturation is pulled back and #tile-cool
+       (defined at the top of <body>) nudges the result to a neutral dark grey. */
+    .tiles-dark {
+      filter: invert(1) hue-rotate(180deg) brightness(1.05) contrast(0.9) saturate(0.55) url(#tile-cool);
+    }
 
     /* --- Report popup (Sketchfab embed) -------------------- */
     /* Popup width is pinned in JS (min = max), so the embed box fills the
@@ -167,13 +268,27 @@
       flex: none;
       font-size: 13px;
       font-weight: 600;
-      color: #4a4a4a;
+      color: var(--meta);
     }
     .sketchfab-embed-wrapper > iframe {
       width: 100%;
       height: 250px;
       border: 0;
       display: block;
+      border-radius: 4px;
+    }
+    /* Video embeds (YouTube) keep a 16:9 frame instead of the 3D-model height. */
+    .sketchfab-embed-wrapper > iframe.embed-video {
+      height: auto;
+      aspect-ratio: 16 / 9;
+    }
+    /* Photo embeds fill the popup width at the photo's own 4:3 shape. */
+    .sketchfab-embed-wrapper > img.embed-photo {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
       border-radius: 4px;
     }
     .sketchfab-embed-wrapper .embed-quote {
@@ -195,27 +310,59 @@
       margin-top: 1px;
       font-size: 11px;
       font-style: italic;
-      color: #4a4a4a;
+      color: var(--meta);
     }
+
+    /* --- Dark theme: map + popups ----------------------------- */
+    .leaflet-popup-content-wrapper,
+    .leaflet-popup-tip {
+      background: var(--panel-bg);
+      color: var(--ink);
+    }
+    :root[data-theme="dark"] .leaflet-container { background: #000; }
+    :root[data-theme="dark"] .leaflet-bar a {
+      background: var(--panel-bg);
+      color: var(--ink);
+      border-bottom-color: var(--rule);
+    }
+    :root[data-theme="dark"] .leaflet-bar a:hover { background: var(--hover-bg); }
+    :root[data-theme="dark"] .leaflet-control-attribution {
+      background: rgba(0, 0, 0, 0.7);
+      color: #bbb;
+    }
+    :root[data-theme="dark"] .leaflet-control-attribution a { color: #ffb000; }
   </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+    <filter id="tile-cool" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="1 0 0 0 -0.012  0 1 0 0 0  0 0 1 0 0.03  0 0 0 1 0" />
+    </filter>
+  </svg>
   <header class="banner">
     <a href="https://foreseecenter.com" aria-label="Foresee Center home">
-      <img src="logo/logo.svg" alt="Foresee Center" />
+      <img class="logo-light" src="logo/light/logo.svg" alt="Foresee Center" />
+      <img class="logo-dark" src="logo/dark/logo.svg" alt="Foresee Center" />
     </a>
-    <nav class="menu">
-      <button type="button" class="menu-toggle" id="menuToggle"
-              aria-label="Menu" aria-expanded="false" aria-controls="menuPanel">
-        <span></span><span></span><span></span>
+    <div class="banner-actions">
+      <button type="button" class="theme-toggle" id="themeToggle"
+              aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
-      <ul class="menu-panel" id="menuPanel" hidden>
-        <li><a href="https://foreseecenter.com">Home</a></li>
-        <li><a href="/climate-impact-documentation">Climate Impact Documentation</a></li>
-        <li><a href="/foresee-explorers-lab">Foresee Explorers Lab</a></li>
-        <li><a href="/about">About</a></li>
-      </ul>
-    </nav>
+      <nav class="menu">
+        <button type="button" class="menu-toggle" id="menuToggle"
+                aria-label="Menu" aria-expanded="false" aria-controls="menuPanel">
+          <span></span><span></span><span></span>
+        </button>
+        <ul class="menu-panel" id="menuPanel" hidden>
+          <li><a href="https://foreseecenter.com">Home</a></li>
+          <li><a href="/climate-impact-documentation">Climate Impact Documentation</a></li>
+          <li><a href="/foresee-explorers-lab">Foresee Explorers Lab</a></li>
+          <li><a href="/about">About</a></li>
+        </ul>
+      </nav>
+    </div>
   </header>
 
   <div id="map"></div>
@@ -224,6 +371,10 @@
       <div class="notice-title">Climate Impact Documentation Initiative</div>
       <div class="notice-sub">Mustang District, Nepal</div>
     </div>
+  </div>
+  <div class="map-style" role="group" aria-label="Map style">
+    <button type="button" data-set-map-style="elevation" aria-pressed="true">Elevation</button>
+    <button type="button" data-set-map-style="roads" aria-pressed="false">Roads</button>
   </div>
 
   <script>
@@ -239,12 +390,24 @@
         longitude: 83.79158,
         embed: `<div class="sketchfab-embed-wrapper"><div class="embed-head"><p class="embed-title">Lubra Village</p><span class="embed-year">2022</span></div> <iframe title="Lubra Village, Nepal" frameborder="0" allowfullscreen mozallowfullscreen="true" webkitallowfullscreen="true" allow="autoplay; fullscreen; xr-spatial-tracking" xr-spatial-tracking execution-while-out-of-viewport execution-while-not-rendered web-share src="https://sketchfab.com/models/e92ab2961f654539ae8b3cc8a3c390f5/embed?camera=0&annotations_visible=0&ui_hint=2&ui_theme=dark&dnt=1"> </iframe> <blockquote class="embed-quote"><a href="https://nepalitimes.com/mustang-forced-to-adapt-to-climate-crisis" target="_blank" rel="noopener">Mustang forced to adapt to climate crisis</a><span class="art-source">Nepali Times</span></blockquote><blockquote class="embed-quote"><a href="https://digitalcollections.sit.edu/jcgi/vol1/iss1/5/" target="_blank" rel="noopener">Relocating Lubra Village and Visualizing Himalayan Flood Damages with Remote Sensing</a><span class="art-source">Journal of Critical Global Issues</span></blockquote> </div>`,
       },
-      //{
+      {
+        // Kagbeni, Mustang, Nepal (28°50'14.3"N 83°47'01.5"E) - photo + articles, no 3D model
+        latitude: 28.837306,
+        longitude: 83.78375,
+        embed: `<div class="sketchfab-embed-wrapper"><div class="embed-head"><p class="embed-title">Kagbeni Village</p><span class="embed-year">2023</span></div> <img class="embed-photo" src="images/kagbeni_damage.jpeg" alt="Flood damage in Kagbeni: mud, rocks and debris piled against buildings below the mountain slope" decoding="async"> <blockquote class="embed-quote"><a href="https://nepalitimes.com/what-is-lost-cannot-be-repaid" target="_blank" rel="noopener">What is lost cannot be repaid</a><span class="art-source">Nepali Times</span></blockquote><blockquote class="embed-quote"><a href="https://kathmandupost.com/gandaki-province/2023/08/14/flood-washes-away-10-houses-in-kagbeni" target="_blank" rel="noopener">Kagbeni flood displaces scores of people in Mustang</a><span class="art-source">The Kathmandu Post</span></blockquote> </div>`,
+      },
+      {
         // Phudzeling Caves, Mustang, Nepal
-        //latitude: 28.833769,
-        //longitude: 83.811548,
-        //embed: `<div class="sketchfab-embed-wrapper"><div class="embed-head"><p class="embed-title">Phudzeling Caves</p><span class="embed-year">2025</span></div> <iframe title="Phudzeling Caves, Mustang" frameborder="0" allowfullscreen mozallowfullscreen="true" webkitallowfullscreen="true" allow="autoplay; fullscreen; xr-spatial-tracking" xr-spatial-tracking execution-while-out-of-viewport execution-while-not-rendered web-share src="https://sketchfab.com/models/8fe5f5e05b4d4019a72bd4bbb4dc62e1/embed?camera=0&ui_hint=2&dnt=1"> </iframe> </div>`,
-      //},
+        latitude: 28.833769,
+        longitude: 83.811548,
+        embed: `<div class="sketchfab-embed-wrapper"><div class="embed-head"><p class="embed-title">Phudzeling Caves</p><span class="embed-year">2025</span></div> <iframe title="Phudzeling Caves, Mustang" frameborder="0" allowfullscreen mozallowfullscreen="true" webkitallowfullscreen="true" allow="autoplay; fullscreen; xr-spatial-tracking" xr-spatial-tracking execution-while-out-of-viewport execution-while-not-rendered web-share src="https://sketchfab.com/models/8fe5f5e05b4d4019a72bd4bbb4dc62e1/embed?camera=0&ui_hint=2&dnt=1"> </iframe> <blockquote class="embed-quote"><a href="https://en.wikipedia.org/wiki/Mustang_Caves" target="_blank" rel="noopener">Mustang Caves</a><span class="art-source">Wikipedia</span></blockquote> </div>`,
+      },
+      {
+        // Dhye Village, Mustang, Nepal (29°02'28.3"N 84°00'54.1"E) - YouTube video + article, no 3D model
+        latitude: 29.041194,
+        longitude: 84.015028,
+        embed: `<div class="sketchfab-embed-wrapper"><div class="embed-head"><p class="embed-title">Dhye Village</p><span class="embed-year">2024</span></div> <iframe class="embed-video" title="No Monastery, No Village | Voices from the Roof of the World" frameborder="0" allowfullscreen allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/TLPocbEx7bk"> </iframe> <blockquote class="embed-quote"><a href="https://www.youtube.com/watch?v=zq6gy_-rMYo" target="_blank" rel="noopener">Dhye Dreams | Voices from the Roof of the World</a><span class="art-source">Aga Khan University</span></blockquote><blockquote class="embed-quote"><a href="https://www.bbc.com/future/article/20240522-the-drought-that-forced-a-himalayan-village-in-nepal-to-relocate" target="_blank" rel="noopener">The drought that forced a Himalayan village in Nepal to relocate</a><span class="art-source">BBC Future</span></blockquote> </div>`,
+      },
     ];
 
     // The map always opens framed on Mustang District (exact bounds are
@@ -253,16 +416,51 @@
       .setView([28.95, 83.87], 9);
     L.control.zoom({ position: "bottomright" }).addTo(map);
 
-    // Standard OpenStreetMap basemap - free, no API key, and the most
-    // widely-reachable tile host.
-    const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution: "© OpenStreetMap contributors",
-    });
-    tiles.on("tileerror", () => {
-      console.warn("Basemap tiles failed to load (network / firewall?)");
-    });
-    tiles.addTo(map);
+    // Basemaps - free, no API key. Each theme (light / dark) has two styles,
+    // each a stack of tile layers:
+    //   elevation - Esri's grey hillshade with Esri's place-name labels on top (default)
+    //   roads     - standard OpenStreetMap: roads, rivers, place names
+    //               (dark = the same tiles inverted by CSS)
+    // applyMapTheme() below adds the stack for the current theme + style.
+    const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/";
+    const OSM_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+    const ESRI_ATTRIBUTION = "Tiles © Esri — Esri, USGS, NOAA, © OpenStreetMap contributors";
+    const BASEMAPS = {
+      light: {
+        roads: [
+          { url: OSM_TILES, options: { maxZoom: 19, attribution: "© OpenStreetMap contributors" } },
+        ],
+        elevation: [
+          {
+            url: ESRI + "Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}",
+            options: { maxZoom: 19, maxNativeZoom: 16, attribution: ESRI_ATTRIBUTION },
+          },
+          {
+            url: ESRI + "Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+            options: { maxZoom: 19, maxNativeZoom: 16 },
+          },
+        ],
+      },
+      dark: {
+        roads: [
+          {
+            url: OSM_TILES,
+            options: { maxZoom: 19, attribution: "© OpenStreetMap contributors", className: "tiles-dark" },
+          },
+        ],
+        elevation: [
+          {
+            url: ESRI + "Elevation/World_Hillshade_Dark/MapServer/tile/{z}/{y}/{x}",
+            options: { maxZoom: 19, maxNativeZoom: 16, attribution: ESRI_ATTRIBUTION },
+          },
+          {
+            url: ESRI + "Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+            options: { maxZoom: 19, maxNativeZoom: 16 },
+          },
+        ],
+      },
+    };
+    let tiles = null;
 
     // Mustang District boundary (OSM relation 4588145, simplified). Outline only.
     const MUSTANG_BOUNDARY = {"type":"Polygon","coordinates":[[[83.478999,28.8229882],[83.4873338,28.8024694],[83.4856288,28.7900377],[83.502785,28.7932375],[83.5532153,28.7714689],[83.557636,28.7447321],[83.547402,28.7364768],[83.5362501,28.7117477],[83.538676,28.6964098],[83.5261629,28.6874282],[83.5345776,28.6820533],[83.5470001,28.651573],[83.5600328,28.6458359],[83.5640661,28.6341159],[83.562313,28.6129241],[83.5694924,28.5940636],[83.579677,28.5836742],[83.5890408,28.5906341],[83.6118267,28.5848796],[83.6220005,28.5754069],[83.6432236,28.5722547],[83.6374923,28.5663881],[83.6632043,28.5663397],[83.6758876,28.584516],[83.6854923,28.6125436],[83.6991397,28.6198574],[83.7049939,28.6383773],[83.7200972,28.6521597],[83.7296355,28.6541069],[83.7263939,28.6658154],[83.7354678,28.6728242],[83.7443808,28.6901213],[83.7660243,28.6866712],[83.780721,28.6901239],[83.8127418,28.7140585],[83.8398314,28.7258019],[83.8630056,28.7226096],[83.8696999,28.7265131],[83.877633,28.7373087],[83.8908358,28.7429073],[83.893074,28.7723323],[83.9341407,28.7828553],[83.9429044,28.8065911],[83.9366579,28.8135441],[83.9461833,28.8324044],[83.9564605,28.8356238],[83.9672637,28.8180419],[83.9960554,28.8120835],[84.0043927,28.8019112],[84.0221804,28.8013084],[84.0271733,28.8110535],[84.0480068,28.8218506],[84.0462412,28.8315877],[84.0510025,28.8443948],[84.0610315,28.8390706],[84.0846917,28.849791],[84.0885412,28.8549118],[84.0834471,28.8656598],[84.0959446,28.887427],[84.1159946,28.8808694],[84.1309896,28.8892329],[84.1582708,28.8723816],[84.1845324,28.9005714],[84.2262376,28.89306],[84.222217,28.914936],[84.225545,28.943374],[84.241125,28.976047],[84.239159,28.997224],[84.25126,29.018099],[84.249143,29.036704],[84.219646,29.053948],[84.1896092,29.0471279],[84.186822,29.081025],[84.20104,29.104925],[84.200284,29.124892],[84.173964,29.131094],[84.162317,29.185549],[84.167913,29.200373],[84.199074,29.213835],[84.200435,29.240912],[84.193628,29.244845],[84.179107,29.237584],[84.159442,29.241971],[84.141442,29.237584],[84.116181,29.244391],[84.113458,29.263904],[84.121777,29.27419],[84.098332,29.291283],[84.085172,29.294611],[84.0699279,29.2842822],[84.0551502,29.2925324],[84.053557,29.298241],[84.0421089,29.3012274],[84.0265632,29.286246],[84.015708,29.2893463],[83.988936,29.2986433],[84.0015177,29.3128628],[83.9763043,29.3284517],[83.9627293,29.3312532],[83.9433332,29.3156036],[83.9035412,29.3264194],[83.8974177,29.3188184],[83.885351,29.319116],[83.856308,29.309283],[83.847837,29.29688],[83.8121439,29.3017749],[83.8104375,29.2903923],[83.794441,29.27661],[83.80155,29.255433],[83.792021,29.247567],[83.771146,29.247114],[83.764793,29.240155],[83.741196,29.245298],[83.711245,29.244088],[83.6819,29.211718],[83.656034,29.204003],[83.657697,29.188574],[83.662992,29.183885],[83.6565907,29.1765931],[83.6658734,29.1698019],[83.6615359,29.1649168],[83.6625395,29.1553856],[83.6765179,29.146791],[83.6799522,29.1237786],[83.6602078,29.1247002],[83.6499449,29.1197701],[83.6520336,29.1097512],[83.6463524,29.1040079],[83.6307673,29.1086405],[83.6205281,29.0977452],[83.6150319,29.0985905],[83.6149645,29.0933138],[83.6265246,29.0856443],[83.6316409,29.0626826],[83.6180821,29.0561989],[83.6182247,29.0444065],[83.6122924,29.0350584],[83.6156867,29.0180294],[83.6116072,29.0148952],[83.6169404,29.004906],[83.613821,28.9863751],[83.6092178,28.9800753],[83.5989066,28.9854957],[83.5889891,28.980665],[83.5811588,28.9574114],[83.5668612,28.9430198],[83.5575469,28.942836],[83.555438,28.9347861],[83.4994889,28.8772712],[83.5047445,28.8712995],[83.5058581,28.8571411],[83.4995621,28.8449949],[83.4807005,28.8443635],[83.478999,28.8229882]]]};
@@ -276,7 +474,7 @@
         MUSTANG_BOUNDARY.coordinates[0],
       ],
     };
-    L.geoJSON(OUTSIDE_MASK, {
+    const outsideMask = L.geoJSON(OUTSIDE_MASK, {
       style: {
         stroke: false,
         fillColor: "#8C8881",
@@ -305,6 +503,8 @@
       opacity: 1,
     };
 
+    const reportMarkers = [];
+
     function renderReports(reports) {
       for (const report of reports) {
         if (report.latitude == null || report.longitude == null) continue;
@@ -312,6 +512,7 @@
           [report.latitude, report.longitude],
           MARKER_STYLE
         ).addTo(map);
+        reportMarkers.push(marker);
         if (report.embed) {
           marker.bindPopup(report.embed, {
             closeButton: false,
@@ -342,6 +543,78 @@
     menuPanel.addEventListener("click", (event) => {
       if (event.target.closest("a")) setMenu(false);
     });
+
+    // --- Theme (light / dark), remembered in this browser ---
+    const root = document.documentElement;
+    const themeToggle = document.getElementById("themeToggle");
+    // Map style (standard map / elevation), also remembered in this browser.
+    const styleButtons = document.querySelectorAll("[data-set-map-style]");
+    let mapStyle = "elevation";
+    try {
+      if (localStorage.getItem("mapStyle") === "roads") mapStyle = "roads";
+    } catch (e) {}
+    // Map colors per theme (light values are the originals). `inner` is an
+    // optional 5% tint over the inside of the district, per map style. In dark
+    // mode it is set for a neutral white balance: the inverted "roads" tiles lean
+    // slightly cool, so they get a pale warm tint to land on neutral grey; the
+    // hillshade is already neutral grey, so it just gets a white lift.
+    const MAP_THEME = {
+      light: {
+        mask: { fillColor: "#8C8881", fillOpacity: 0.3 }, boundary: "#8C1515",
+        inner: { roads: { fill: false }, elevation: { fill: false } },
+        marker: { fillColor: "#FF4D66" },
+      },
+      dark: {
+        mask: { fillColor: "#000000", fillOpacity: 0.55 }, boundary: "#0d0d0d",
+        inner: {
+          roads: { fill: true, fillColor: "#ffe28c", fillOpacity: 0.05 },
+          elevation: { fill: true, fillColor: "#ffffff", fillOpacity: 0.05 },
+        },
+        marker: { fillColor: "#ffb000" },
+      },
+    };
+    function applyMapTheme(dark) {
+      const t = MAP_THEME[dark ? "dark" : "light"];
+      const basemap = BASEMAPS[dark ? "dark" : "light"][mapStyle];
+      if (tiles) tiles.remove();
+      tiles = L.layerGroup(
+        basemap.map((layer) =>
+          L.tileLayer(layer.url, layer.options).on("tileerror", () => {
+            console.warn("Basemap tiles failed to load (network / firewall?)");
+          })
+        )
+      ).addTo(map);
+      outsideMask.setStyle(t.mask);
+      mustangLayer.setStyle({ color: t.boundary, ...t.inner[mapStyle] });
+      for (const m of reportMarkers) m.setStyle(t.marker);
+    }
+
+    function renderTheme() {
+      const dark = root.dataset.theme === "dark";
+      document.querySelector('link[rel="icon"]')
+        .setAttribute("href", dark ? "logo/dark/favicon.svg" : "logo/light/favicon.svg");
+      const next = dark ? "light" : "dark";
+      themeToggle.setAttribute("aria-label", "Switch to " + next + " theme");
+      themeToggle.setAttribute("title", "Switch to " + next + " theme");
+      for (const b of styleButtons) {
+        b.setAttribute("aria-pressed", String(b.dataset.setMapStyle === mapStyle));
+      }
+      applyMapTheme(dark);
+    }
+    for (const b of styleButtons) {
+      b.addEventListener("click", () => {
+        mapStyle = b.dataset.setMapStyle;
+        try { localStorage.setItem("mapStyle", mapStyle); } catch (e) {}
+        renderTheme();
+      });
+    }
+    themeToggle.addEventListener("click", () => {
+      if (root.dataset.theme === "dark") delete root.dataset.theme;
+      else root.dataset.theme = "dark";
+      try { localStorage.setItem("theme", root.dataset.theme || "light"); } catch (e) {}
+      renderTheme();
+    });
+    renderTheme();
 
     // The map div is a flex child, so its final size isn't known until layout
     // settles. Re-assert size and the default view once the page has loaded.

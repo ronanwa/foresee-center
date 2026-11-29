@@ -10,7 +10,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>About | Foresee Center</title>
   <link rel="canonical" href="https://foreseecenter.com/about" />
-  <link rel="icon" type="image/svg+xml" href="logo/favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="logo/dark/favicon.svg" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,11 +19,42 @@
     href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Public+Sans:wght@400;600;700&display=swap"
   />
 
+  <script>
+    // Dark is the default theme. Apply it (or a saved "light" choice) before
+    // first paint so the page doesn't flash.
+    let savedTheme = null;
+    try { savedTheme = localStorage.getItem("theme"); } catch (e) {}
+    if (savedTheme !== "light") document.documentElement.dataset.theme = "dark";
+  </script>
+
   <style>
     :root {
       --banner-bg: #f5f5f5;
-      --brand-red: #820000;
+      --brand-red: #820000;   /* accent: logo, links, hamburger */
       --ink: #0d1b2a;
+      --page-bg: #fff;
+      --panel-bg: #fff;
+      --hover-bg: #f0f0f0;
+      --muted: #333;
+      --muted-2: #666;
+      --faint: #777;
+      --rule: #ddd;
+      --rule-soft: #eee;
+    }
+    /* Dark theme: black / white / amber, taken from the logo. */
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --banner-bg: #050505;
+      --brand-red: #ffb000;
+      --ink: #fff;
+      --page-bg: #0e0e0e;
+      --panel-bg: #111;
+      --hover-bg: #222;
+      --muted: #d9d9d9;
+      --muted-2: #a6a6a6;
+      --faint: #999;
+      --rule: #333;
+      --rule-soft: #222222;
     }
 
     * { box-sizing: border-box; }
@@ -31,7 +62,7 @@
     body {
       font-family: "Instrument Sans", Arial, Helvetica, sans-serif;
       color: var(--ink);
-      background: #fff;
+      background: var(--page-bg);
       line-height: 1.6;
     }
 
@@ -78,7 +109,7 @@
       margin: 0;
       padding: 4px;
       list-style: none;
-      background: #fff;
+      background: var(--panel-bg);
       border-radius: 6px;
       box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
     }
@@ -92,7 +123,38 @@
       color: var(--ink);
       text-decoration: none;
     }
-    .menu-panel a:hover { background: #f0f0f0; }
+    .menu-panel a:hover { background: var(--hover-bg); }
+
+    /* --- Sun / moon theme toggle ------------------------------ */
+    .banner-actions {
+      display: flex;
+      align-items: center;
+      gap: clamp(0.5rem, 2vw, 1rem);
+    }
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      color: var(--brand-red);
+      cursor: pointer;
+    }
+    .theme-toggle:hover { background: var(--hover-bg); }
+    .theme-toggle svg { width: 20px; height: 20px; }
+    /* Shows the current theme only: a sun in light mode, a moon in dark mode. */
+    .theme-toggle .icon-moon { display: none; }
+    :root[data-theme="dark"] .theme-toggle .icon-sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .icon-moon { display: block; }
+
+    /* --- Light / dark logo ------------------------------------ */
+    .banner .logo-dark { display: none; }
+    :root[data-theme="dark"] .banner .logo-light { display: none; }
+    :root[data-theme="dark"] .banner .logo-dark { display: block; }
 
     /* --- Content ------------------------------------------- */
     main {
@@ -113,14 +175,14 @@
     p { margin: 0 0 1rem; }
     hr {
       border: 0;
-      border-top: 1px solid #ddd;
+      border-top: 1px solid var(--rule);
       margin: 2rem 0;
     }
     hr + h2 { margin-top: 0; }
     a { color: var(--brand-red); }
     .lead {
       font-size: 1.15rem;
-      color: #333;
+      color: var(--muted);
     }
     .team-member {
       display: flex;
@@ -134,7 +196,7 @@
       height: 116px;
       border-radius: 50%;
       object-fit: cover;
-      background: #eee;
+      background: var(--rule-soft);
     }
     .team-member .name { font-weight: 700; font-size: 1.1rem; }
     .team-member .name a {
@@ -142,37 +204,45 @@
       text-decoration: none;
     }
     .team-member .name a:hover { text-decoration: underline; }
-    .team-member .role { color: #333; }
-    .team-member .affil { color: #666; font-size: 0.95rem; }
+    .team-member .role { color: var(--muted); }
+    .team-member .affil { color: var(--muted-2); font-size: 0.95rem; }
 
     footer {
       max-width: 44rem;
       margin: 0 auto;
       padding: 1.5rem clamp(1rem, 4vw, 2rem) 3rem;
-      border-top: 1px solid #eee;
+      border-top: 1px solid var(--rule-soft);
       font-size: 0.85rem;
-      color: #777;
+      color: var(--faint);
     }
-    footer a { color: #777; }
+    footer a { color: var(--faint); }
   </style>
 </head>
 <body>
   <header class="banner">
     <a href="https://foreseecenter.com" aria-label="Foresee Center home">
-      <img src="logo/logo.svg" alt="Foresee Center" />
+      <img class="logo-light" src="logo/light/logo.svg" alt="Foresee Center" />
+      <img class="logo-dark" src="logo/dark/logo.svg" alt="Foresee Center" />
     </a>
-    <nav class="menu">
-      <button type="button" class="menu-toggle" id="menuToggle"
-              aria-label="Menu" aria-expanded="false" aria-controls="menuPanel">
-        <span></span><span></span><span></span>
+    <div class="banner-actions">
+      <button type="button" class="theme-toggle" id="themeToggle"
+              aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
-      <ul class="menu-panel" id="menuPanel" hidden>
-        <li><a href="https://foreseecenter.com">Home</a></li>
-        <li><a href="/climate-impact-documentation">Climate Impact Documentation</a></li>
-        <li><a href="/foresee-explorers-lab">Foresee Explorers Lab</a></li>
-        <li><a href="/about">About</a></li>
-      </ul>
-    </nav>
+      <nav class="menu">
+        <button type="button" class="menu-toggle" id="menuToggle"
+                aria-label="Menu" aria-expanded="false" aria-controls="menuPanel">
+          <span></span><span></span><span></span>
+        </button>
+        <ul class="menu-panel" id="menuPanel" hidden>
+          <li><a href="https://foreseecenter.com">Home</a></li>
+          <li><a href="/climate-impact-documentation">Climate Impact Documentation</a></li>
+          <li><a href="/foresee-explorers-lab">Foresee Explorers Lab</a></li>
+          <li><a href="/about">About</a></li>
+        </ul>
+      </nav>
+    </div>
   </header>
 
   <main>
@@ -224,6 +294,26 @@
     menuPanel.addEventListener("click", (event) => {
       if (event.target.closest("a")) setMenu(false);
     });
+
+    // --- Theme (light / dark), remembered in this browser ---
+    const root = document.documentElement;
+    const themeToggle = document.getElementById("themeToggle");
+
+    function renderTheme() {
+      const dark = root.dataset.theme === "dark";
+      document.querySelector('link[rel="icon"]')
+        .setAttribute("href", dark ? "logo/dark/favicon.svg" : "logo/light/favicon.svg");
+      const next = dark ? "light" : "dark";
+      themeToggle.setAttribute("aria-label", "Switch to " + next + " theme");
+      themeToggle.setAttribute("title", "Switch to " + next + " theme");
+    }
+    themeToggle.addEventListener("click", () => {
+      if (root.dataset.theme === "dark") delete root.dataset.theme;
+      else root.dataset.theme = "dark";
+      try { localStorage.setItem("theme", root.dataset.theme || "light"); } catch (e) {}
+      renderTheme();
+    });
+    renderTheme();
   </script>
 </body>
 </html>
